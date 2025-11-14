@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Said Pay - Dashboard de Pagamentos</title>
+    
+    <style>
+        /* --- Configurações Globais --- */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        /* --- Header / Barra de Navegação --- */
+        header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #007bff; /* Cor principal (azul) */
+        }
+
+        header .logo span {
+            font-weight: normal;
+            color: #555;
+        }
+
+        /* --- Seção do Dashboard --- */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-header h1 {
+            color: #222;
+            font-weight: 600;
+        }
+
+        /* --- Botão Principal de Ação --- */
+        #process-btn {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #process-btn:hover {
+            background-color: #0056b3;
+        }
+
+        /* Estilo "Carregando" do botão */
+        #process-btn:disabled {
+            background-color: #aaa;
+            cursor: not-allowed;
+        }
+
+        /* --- Cartões de Estatísticas --- */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-card h3 {
+            margin: 0 0 10px;
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .stat-card p {
+            margin: 0;
+            font-size: 2.2em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* --- Tabela de Pagamentos --- */
+        .payment-list {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden; /* Para os cantos arredondados funcionarem na tabela */
+        }
+
+        .payment-list h2 {
+            padding: 20px 25px 0;
+            margin: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 15px 25px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        th {
+            background-color: #fcfcfc;
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+
+        td {
+            font-size: 15px;
+        }
+        
+        /* --- Badges de Status (Pendente, Pago) --- */
+        .status {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .status.pending {
+            background-color: #fff8e1; /* Amarelo claro */
+            color: #f59e0b;           /* Amarelo escuro */
+        }
+
+        .status.paid {
+            background-color: #e6f7ec; /* Verde claro */
+            color: #10b981;           /* Verde escuro */
+        }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #999;
+            font-size: 14px;
+        }
+    </style>
+    </head>
+<body>
+
+    <header>
+        <div class="logo">Said Pay <span>| by Said Care</span></div>
+    </header>
+
+    <main class="container">
+
+        <div class="dashboard-header">
+            <h1>Dashboard de Pagamentos</h1>
+            <button id="process-btn">Processar Folha de Pagamento</button>
+        </div>
+
+        <section class="stats">
+            <div class="stat-card">
+                <h3>Funcionários Ativos</h3>
+                <p id="stat-funcionarios">4</p>
+            </div>
+            <div class="stat-card">
+                <h3>Pagamentos Pendentes</h3>
+                <p id="stat-pendentes">4</p>
+            </div>
+            <div class="stat-card">
+                <h3>Último Lote Processado</h3>
+                <p id="stat-data" style="font-size: 1.8em;">14/10/2025</p>
+            </div>
+        </section>
+
+        <section class="payment-list">
+            <h2>Próximo Lote de Pagamento</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Profissional</th>
+                        <th>Cargo</th>
+                        <th>Valor (R$)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="payment-table-body">
+                    <tr>
+                        <td>Dr. Ana Silva</td>
+                        <td>Médica (Home Care)</td>
+                        <td>8.500,00</td>
+                        <td><span class="status pending">Pendente</span></td>
+                    </tr>
+                    <tr>
+                        <td>Carlos Souza</td>
+                        <td>Enfermeiro (Home Care)</td>
+                        <td>4.200,00</td>
+                        <td><span class="status pending">Pendente</span></td>
+                    </tr>
+                    <tr>
+                        <td>Maria Oliveira</td>
+                        <td>Fisioterapeuta</td>
+                        <td>3.800,00</td>
+                        <td><span class="status pending">Pendente</span></td>
+                    </tr>
+                    <tr>
+                        <td>Lucas Pereira</td>
+                        <td>Técnico de Enfermagem</td>
+                        <td>2.600,00</td>
+                        <td><span class="status pending">Pendente</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+    <footer>
+        © 2025 Said Care - Serviço de Assistência e Internação Domiciliar
+    </footer>
+
+    <script>
+        // --- Pega os elementos da página que vamos manipular ---
+        const processButton = document.getElementById('process-btn');
+        const paymentTableBody = document.getElementById('payment-table-body');
+        const statPendentes = document.getElementById('stat-pendentes');
+        const statData = document.getElementById('stat-data');
+
+        // --- Adiciona um "ouvinte" de clique no botão principal ---
+        processButton.addEventListener('click', simularProcessamento);
+
+        /**
+         * Esta é a função principal de simulação.
+         * Ela não se conecta a um backend de verdade, mas simula
+         * o tempo que o seu backend Go levaria para processar.
+         */
+        function simularProcessamento() {
+            // 1. Desabilita o botão e mostra "Processando..."
+            processButton.disabled = true;
+            processButton.textContent = 'Processando... (Simulando API...)';
+
+            // 2. SIMULAÇÃO DE TEMPO:
+            // Usa setTimeout para fingir uma chamada de rede que demora 3 segundos.
+            // É aqui que, num projeto real, você faria a chamada para sua API Go.
+            setTimeout(() => {
+                
+                // 3. Após 3 segundos, a "mágica" acontece:
+                
+                // Pega todas as "linhas" da tabela
+                const rows = paymentTableBody.getElementsByTagName('tr');
+                
+                // Loop por cada linha para atualizar o status
+                for (let row of rows) {
+                    const statusCell = row.getElementsByTagName('td')[3]; // A 4ª coluna (Status)
+                    const statusBadge = statusCell.getElementsByTagName('span')[0];
+                    
+                    statusBadge.textContent = 'Pago';
+                    statusBadge.classList.remove('pending');
+                    statusBadge.classList.add('paid');
+                }
+                
+                // 4. Atualiza os cartões de estatística
+                statPendentes.textContent = '0'; // Não há mais pagamentos pendentes
+                
+                // Pega a data de hoje e formata
+                const today = new Date();
+                const formattedDate = today.toLocaleDateString('pt-BR', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric'
+                });
+                statData.textContent = formattedDate;
+
+                // 5. Reabilita o botão
+                processButton.disabled = false;
+                processButton.textContent = 'Processar Folha de Pagamento';
+
+                // 6. Mostra um alerta de sucesso
+                alert('Folha de Pagamento processada com sucesso!\nO backend (Go) completou a tarefa (simulação).');
+
+            }, 3000); // 3000 milissegundos = 3 segundos
+        }
+    </script>
+    </body>
+</html>
