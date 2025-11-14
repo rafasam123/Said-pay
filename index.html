@@ -171,6 +171,132 @@
             color: #999;
             font-size: 14px;
         }
+
+        /* ========================================
+        === INÍCIO: NOVOS ESTILOS DO POP-UP (MODAL) ===
+        ========================================
+        */
+        .modal-overlay {
+            display: none; /* Escondido por padrão */
+            position: fixed; /* Cobre a tela toda */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6); /* Fundo escuro semi-transparente */
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fade-in 0.3s ease-out;
+        }
+
+        .modal-content {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 600px; /* Limite de largura */
+            animation: slide-down 0.3s ease-out;
+        }
+        
+        /* Animações do Modal */
+        @keyframes fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slide-down {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h2 {
+            margin: 10px 0 0;
+            color: #2c3e50;
+        }
+
+        /* Ícone de Sucesso (Checkmark Verde) */
+        .icon-success {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #e6f7ec; /* Fundo verde claro */
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .icon-success svg {
+            width: 30px;
+            height: 30px;
+            stroke: #10b981; /* Ícone verde escuro */
+            stroke-width: 4;
+        }
+
+        .modal-body {
+            font-size: 16px;
+            color: #555;
+            line-height: 1.6;
+        }
+        .modal-body h3 {
+            font-weight: 600;
+            color: #333;
+            margin-top: 25px;
+        }
+        
+        /* Tabela do Modal */
+        .modal-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        .modal-table th, .modal-table td {
+            border: 1px solid #ddd;
+            padding: 10px 12px;
+            text-align: left;
+        }
+        .modal-table th {
+            background-color: #f9f9f9;
+            font-weight: 600;
+        }
+        /* Estilo para o CPF censurado */
+        .modal-table td:nth-child(2) { 
+            font-family: monospace;
+            color: #e74c3c; /* Vermelho para destacar a censura */
+            font-weight: 600;
+        }
+
+        .modal-footer {
+            text-align: right;
+            margin-top: 30px;
+        }
+        
+        #close-modal-btn {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        #close-modal-btn:hover {
+            background-color: #0056b3;
+        }
+        /* ========================================
+        === FIM: NOVOS ESTILOS DO POP-UP (MODAL) ===
+        ========================================
+        */
     </style>
     </head>
 <body>
@@ -247,12 +373,72 @@
         © 2025 Said Care - Serviço de Assistência e Internação Domiciliar
     </footer>
 
+    <div id="success-modal" class="modal-overlay">
+        <div class="modal-content">
+            
+            <div class="modal-header">
+                <div class="icon-success">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <h2>Pagamentos Realizados!</h2>
+            </div>
+            
+            <div class="modal-body">
+                <p>O lote de pagamentos foi processado com sucesso pela API (simulação).</p>
+                
+                <h3>Resumo do Lote Processado:</h3>
+                
+                <table class="modal-table">
+                    <thead>
+                        <tr>
+                            <th>Profissional</th>
+                            <th>CPF (Censurado)</th>
+                            <th>Valor (R$)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Dr. Ana Silva</td>
+                            <td>123.***.***-**</td>
+                            <td>8.500,00</td>
+                        </tr>
+                        <tr>
+                            <td>Carlos Souza</td>
+                            <td>987.***.***-**</td>
+                            <td>4.200,00</td>
+                        </tr>
+                        <tr>
+                            <td>Maria Oliveira</td>
+                            <td>111.***.***-**</td>
+                            <td>3.800,00</td>
+                        </tr>
+                        <tr>
+                            <td>Lucas Pereira</td>
+                            <td>444.***.***-**</td>
+                            <td>2.600,00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="modal-footer">
+                <button id="close-modal-btn">Fechar</button>
+            </div>
+
+        </div>
+    </div>
     <script>
         // --- Pega os elementos da página que vamos manipular ---
         const processButton = document.getElementById('process-btn');
         const paymentTableBody = document.getElementById('payment-table-body');
         const statPendentes = document.getElementById('stat-pendentes');
         const statData = document.getElementById('stat-data');
+
+        // --- NOVO: Pega os elementos do Modal ---
+        const successModal = document.getElementById('success-modal');
+        const closeModalButton = document.getElementById('close-modal-btn');
 
         // --- Adiciona um "ouvinte" de clique no botão principal ---
         processButton.addEventListener('click', simularProcessamento);
@@ -269,7 +455,6 @@
 
             // 2. SIMULAÇÃO DE TEMPO:
             // Usa setTimeout para fingir uma chamada de rede que demora 3 segundos.
-            // É aqui que, num projeto real, você faria a chamada para sua API Go.
             setTimeout(() => {
                 
                 // 3. Após 3 segundos, a "mágica" acontece:
@@ -303,11 +488,25 @@
                 processButton.disabled = false;
                 processButton.textContent = 'Processar Folha de Pagamento';
 
-                // 6. Mostra um alerta de sucesso
-                alert('Folha de Pagamento processada com sucesso!\nO backend (Go) completou a tarefa (simulação).');
+                // 6. ATUALIZADO: Em vez de um alerta, mostra o Modal de Sucesso
+                successModal.style.display = 'flex'; // 'flex' (do CSS) vai centralizá-lo
 
             }, 3000); // 3000 milissegundos = 3 segundos
         }
+
+        // --- NOVO: Adiciona um "ouvinte" de clique no botão de fechar o modal ---
+        closeModalButton.addEventListener('click', () => {
+            successModal.style.display = 'none';
+        });
+
+        // --- NOVO: Opcional, fechar o modal se clicar fora dele (no fundo escuro) ---
+        window.addEventListener('click', (event) => {
+            // Se o alvo do clique for o fundo escuro (o overlay)
+            if (event.target == successModal) {
+                successModal.style.display = 'none';
+            }
+        });
+
     </script>
     </body>
 </html>
